@@ -1,5 +1,8 @@
 # Changelog
 
+## Version 2.4.3
+- Suppressed on-screen subtitle toast notifications during live TV playback
+
 ## Version 2.4.2
 - Split `default.py` into focused modules under `resources/lib/` so the context menu and rules script load without importing the background service
 - Added adaptive polling (`1.0s` when idle or finished, `0.1s` while settling/seeking) and early exit in `tick()` once subtitle selection and seek-back are complete

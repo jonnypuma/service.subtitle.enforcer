@@ -63,7 +63,7 @@ Trailers and extras are left unchanged, including the seek-back. A trailer is a 
 
 ## On screen
 
-**Show the chosen subtitle** is on by default. A short message names the track, or says that subtitles were turned off. Turn it off to keep playback quiet. The same lines are written to `kodi.log`.
+**Show the chosen subtitle** is on by default. A short message names the track, or says that subtitles were turned off. Turn it off to keep playback quiet. Live TV playback does not show on-screen messages. The same lines are written to `kodi.log`.
 
 ## Seek back
 

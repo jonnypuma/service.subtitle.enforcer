@@ -18,6 +18,7 @@ from resources.lib.kodi import (
     get_item_info,
     get_playback_state,
     get_video_player_id,
+    is_live_tv,
     notify,
     read_kodi_subtitle_setting,
     set_subtitle,
@@ -125,6 +126,7 @@ class SubtitleEnforcer(xbmc.Player):
         self._show_priorities = None
         self._priorities = None
         self._exception_checked = False
+        self._is_live_tv = None
         clear_tmdb_session_failures()
 
     def _work_complete(self):
@@ -283,6 +285,7 @@ class SubtitleEnforcer(xbmc.Player):
         self._show_priorities = None
         self._priorities = None
         self._exception_checked = False
+        self._is_live_tv = None
         clear_tmdb_session_failures()
         name = self._path.replace("\\", "/").rsplit("/", 1)[-1] or "video"
         xbmc.log("{0}: Video playback started ({1})".format(ADDON_NAME, name), xbmc.LOGINFO)
@@ -391,6 +394,8 @@ class SubtitleEnforcer(xbmc.Player):
         if not self._exception_checked:
             self._exception_checked = True
             path, showtitle, item = self._playback_names(playerid)
+            if self._is_live_tv is None:
+                self._is_live_tv = is_live_tv(path, item=item, playerid=playerid)
             if self._apply_playback_exception(playerid, path, showtitle, item=item):
                 return
         if getattr(self, "_show_priorities", None) is not None:
@@ -505,7 +510,14 @@ class SubtitleEnforcer(xbmc.Player):
             ),
             xbmc.LOGINFO,
         )
-        notify(selection_message(pref, stream))
+        self._notify(selection_message(pref, stream))
+
+    def _notify(self, message):
+        if self._is_live_tv is None:
+            self._is_live_tv = is_live_tv(self._path, playerid=self._playerid)
+        if self._is_live_tv:
+            return
+        notify(message)
 
     def _turn_off(self, playerid, log_message, toast):
         disable_subtitles(self, playerid)
@@ -513,7 +525,7 @@ class SubtitleEnforcer(xbmc.Player):
         self._subtitle_done = True
         self._sync_wanted = False
         xbmc.log("{0}: {1}".format(ADDON_NAME, log_message), xbmc.LOGINFO)
-        notify(toast)
+        self._notify(toast)
 
     def _miss(self, playerid, forced_only, log_message):
         if forced_only or _bool_setting("disable_on_miss", True):

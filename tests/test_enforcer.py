@@ -564,6 +564,29 @@ class EfficiencyTests(unittest.TestCase):
         import resources.lib.ui as ui
         self.assertTrue(callable(ui.set_rule_for_context))
 
+    def test_live_tv_suppresses_playback_toasts(self):
+        from resources.lib import service
+
+        self.assertTrue(default.is_live_tv("pvr://channels/tv/All/1.pvr"))
+        self.assertTrue(default.is_live_tv("", item={"type": "channel"}))
+        self.assertFalse(default.is_live_tv(r"D:\Movies\Film.mkv", item={"type": "movie"}))
+
+        sent = []
+        orig_notify = service.notify
+        service.notify = lambda message: sent.append(message)
+        try:
+            player = default.SubtitleEnforcer()
+            player._path = "pvr://channels/tv/All/1.pvr"
+            player._notify("English")
+            self.assertEqual(sent, [])
+
+            player._reset()
+            player._path = r"D:\Movies\Film.mkv"
+            player._notify("English")
+            self.assertEqual(sent, ["English"])
+        finally:
+            service.notify = orig_notify
+
 
 if __name__ == "__main__":
     unittest.main()

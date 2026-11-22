@@ -23,6 +23,7 @@ from resources.lib.kodi import (
     get_playback_state,
     get_video_player_id,
     gui_language_code,
+    is_live_tv,
     json_call,
     notify,
     read_kodi_subtitle_setting,

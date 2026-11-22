@@ -225,6 +225,27 @@ def get_can_seek(playerid):
     return bool(result.get("canseek"))
 
 
+def is_live_tv(path="", item=None, playerid=None):
+    """True when playing Kodi PVR Live TV or a live stream."""
+    if (path or "").strip().lower().startswith("pvr://"):
+        return True
+    if isinstance(item, dict) and str(item.get("type") or "").lower() == "channel":
+        return True
+    try:
+        if xbmc.getCondVisibility("Pvr.IsPlayingTv") or xbmc.getCondVisibility("VideoPlayer.Content(livetv)"):
+            return True
+    except Exception:
+        pass
+    if playerid is not None:
+        result = json_call("Player.GetProperties", {
+            "playerid": playerid,
+            "properties": ["live"],
+        })
+        if isinstance(result, dict) and result.get("live"):
+            return True
+    return False
+
+
 def disable_subtitles(player, playerid):
     result = json_call("Player.SetSubtitle", {
         "playerid": playerid,
